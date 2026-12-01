@@ -47,8 +47,8 @@
 	process = git-lfs filter-process
 # [commit]
 # 	template = ~/.gitmessage.txt
-[blame]
-	ignoreRevsFile = .git-blame-ignore-revs
+# [blame]
+# 	ignoreRevsFile = .git-blame-ignore-revs
 [interactive]
 	diffFilter = delta --color-only
 [delta]
