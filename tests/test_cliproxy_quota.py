@@ -839,7 +839,7 @@ class QuotaTests(unittest.TestCase):
         except urllib.error.HTTPError as error:
             return error.code, error.read()
 
-    def test_serve_returns_the_json_accounts_without_identities(self):
+    def test_serve_returns_the_json_accounts(self):
         self.account(email="ok@example.test", organization_name="Org")
         self.account(email="off@example.test", disabled=True)
         usage = {"seven_day": {"utilization": 40, "resets_at": None}}
@@ -849,27 +849,10 @@ class QuotaTests(unittest.TestCase):
             code, body = self.get_served(self.auth_dir)
         self.assertEqual(code, 200)
         self.assertEqual(fetch.call_count, 1)
-        for private in ("example.test", "Org", "claude-0", "secret"):
-            self.assertNotIn(private.encode(), body)
+        self.assertNotIn(b"secret", body)
         accounts = json.loads(body)
-        for account in accounts:
-            self.assertEqual(
-                set(account),
-                {
-                    "provider",
-                    "priority",
-                    "disabled",
-                    "windows",
-                    "fetched_at",
-                    "cached",
-                    "error",
-                },
-            )
-        expected = [
-            {key: account[key] for key in accounts[0]} for account in json.loads(output)
-        ]
-        self.assertEqual(accounts, expected)
-        self.assertEqual(expected[0]["windows"][-1]["used_percent"], 40)
+        self.assertEqual(accounts, json.loads(output))
+        self.assertEqual(accounts[0]["windows"][-1]["used_percent"], 40)
 
     def test_serve_drops_an_idle_connection(self):
         with patch.object(quota, "SERVE_TIMEOUT", 0.2):
@@ -915,6 +898,7 @@ class QuotaTests(unittest.TestCase):
         self.addCleanup(fetch.stop)
         port = self.start_server(self.auth_dir)
         self.get_served(self.auth_dir, port)
+        _, local, _ = self.run_cli()
         url = f"http://127.0.0.1:{port}/"
         for source in ("environment", "settings"):
             with self.subTest(source=source):
@@ -929,12 +913,8 @@ class QuotaTests(unittest.TestCase):
                     with patch.object(quota, "AUTH_DIR", auth_dir):
                         status, output, _ = self.run_cli()
                     self.assertEqual(status, 1)
-                    self.assertNotIn("example.test", output)
-                    self.assertNotIn("Org", output)
-                    self.assertIn("claude  #1  as of", output)
-                    self.assertIn("[############--------]  60.0% left", output)
-                    self.assertIn("claude  #2\n  Network request failed", output)
-                    self.assertIn("codex  #3\n  Disabled", output)
+                    self.assertEqual(output, local)
+                    self.assertIn("ok@example.test  (Org)  as of", output)
                     with patch.object(quota, "AUTH_DIR", auth_dir):
                         status, output, _ = self.run_cli("--json")
                     _, served = self.get_served(self.auth_dir, port)
@@ -958,11 +938,11 @@ class QuotaTests(unittest.TestCase):
         self.assertEqual(
             [line for line in output.splitlines() if line.startswith(("claude", "codex"))],
             [
-                "claude  #1  priority 1",
-                "claude  #2  priority 2",
-                "claude  #3  priority 3",
-                "claude  #4",
-                "codex  #5",
+                "claude  soon@example.test  priority 1",
+                "claude  mid@example.test  priority 2",
+                "claude  late@example.test  priority 3",
+                "claude  unranked@example.test",
+                "codex  codex@example.test",
             ],
         )
 
@@ -1079,7 +1059,10 @@ class QuotaTests(unittest.TestCase):
             json.loads(output),
             [
                 {
+                    "file": "#1",
                     "provider": "claude?[31m",
+                    "email": "#1",
+                    "organization": None,
                     "priority": None,
                     "disabled": False,
                     "windows": [
@@ -1090,7 +1073,10 @@ class QuotaTests(unittest.TestCase):
                     "error": None,
                 },
                 {
+                    "file": "#2",
                     "provider": None,
+                    "email": "#2",
+                    "organization": None,
                     "priority": None,
                     "disabled": False,
                     "windows": [],
@@ -1099,7 +1085,10 @@ class QuotaTests(unittest.TestCase):
                     "error": "bad?",
                 },
                 {
+                    "file": "#3",
                     "provider": "codex",
+                    "email": "#3",
+                    "organization": None,
                     "priority": None,
                     "disabled": False,
                     "windows": [],

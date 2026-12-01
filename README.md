@@ -88,18 +88,17 @@ next to the error.
 
 When `~/.cli-proxy-api` is missing or holds no accounts, the command reads
 `/quota` from the gateway URL instead, taken from `$ANTHROPIC_BASE_URL` or
-`~/.claude/settings-gateway.json`, and numbers the accounts in place of
-their emails. An explicit `--auth-dir` never falls back to the gateway.
+`~/.claude/settings-gateway.json`. An explicit `--auth-dir` never falls
+back to the gateway.
 
 Output includes account emails and organization names. Keep it private.
 Do not commit credential files or live output. If authentication expires,
 re-login through CLIProxyAPI and run the command again.
 
 On the proxy host, `cliproxy-quota serve` answers every GET on
-`127.0.0.1:8318` with the `--json` output in priority order, minus file
-names, emails, and organizations. Run it as a service and publish it next
-to the gateway on the tailnet, so any machine there reads `/quota` under the
-gateway URL:
+`127.0.0.1:8318` with the `--json` output in priority order. Run it as a
+service and publish it next to the gateway on the tailnet, so any machine
+there reads `/quota` under the gateway URL:
 
 ```bash
 loginctl enable-linger
