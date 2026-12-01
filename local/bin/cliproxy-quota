@@ -33,15 +33,6 @@ MANAGEMENT_URL = "http://127.0.0.1:8317/v0/management/auth-files"
 MANAGEMENT_KEY = Path.home() / ".config" / "cliproxyapi" / "management-key"
 OWN_ACCOUNTS = Path.home() / ".config" / "cliproxyapi" / "own-accounts"
 NAMED_WINDOWS = {"weekly": 604800, "daily": 86400}
-PUBLIC_FIELDS = (
-    "provider",
-    "priority",
-    "disabled",
-    "windows",
-    "fetched_at",
-    "cached",
-    "error",
-)
 
 
 class NoRedirects(urllib.request.HTTPRedirectHandler):
@@ -448,11 +439,6 @@ def account_json(status):
     return {**status, "fetched_at": fetched_at, "windows": windows}
 
 
-def public_json(status):
-    account = account_json(status)
-    return {field: account[field] for field in PUBLIC_FIELDS}
-
-
 def account_statuses(auth_dir, timeout, providers=ENDPOINTS):
     paths = sorted(path for path in auth_dir.iterdir() if path.suffix == ".json")
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -495,16 +481,20 @@ def gateway_url():
 
 def gateway_status(number, account):
     provider, error = account.get("provider"), account.get("error")
+    file, email = account.get("file"), account.get("email")
+    organization = account.get("organization")
     windows = account.get("windows")
     fetched = parse_time(account.get("fetched_at"))
     fetched_at = fetched.timestamp() if fetched else None
     if fetched_at is not None and not 0 < fetched_at <= time.time() + CACHE_SECONDS:
         fetched_at = None
     return {
-        "file": f"#{number}",
+        "file": clean_text(file) if isinstance(file, str) else f"#{number}",
         "provider": clean_text(provider) if isinstance(provider, str) else None,
-        "email": f"#{number}",
-        "organization": None,
+        "email": clean_text(email) if isinstance(email, str) else f"#{number}",
+        "organization": (
+            clean_text(organization) if isinstance(organization, str) else None
+        ),
         "priority": credential_priority(account.get("priority")),
         "disabled": account.get("disabled") is True,
         "windows": [
@@ -545,7 +535,7 @@ def quota_server(auth_dir, fetch_timeout, port):
                 self.send_error(503, "Cannot read the credential directory")
                 return
             rank_priorities(statuses)
-            accounts = [public_json(status) for status in statuses]
+            accounts = [account_json(status) for status in statuses]
             body = json.dumps(accounts).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -636,7 +626,7 @@ def main(argv=None):
         "command",
         nargs="?",
         choices=["serve", "prioritize"],
-        help=f"serve: serve the --json accounts in priority order without file names, emails, or organizations on 127.0.0.1:{SERVE_PORT}; prioritize: give CLIProxyAPI's highest priority to the Claude account with weekly quota left that resets first, ranking accounts not listed in ~/.config/cliproxyapi/own-accounts below yours",
+        help=f"serve: serve the --json accounts in priority order on 127.0.0.1:{SERVE_PORT}; prioritize: give CLIProxyAPI's highest priority to the Claude account with weekly quota left that resets first, ranking accounts not listed in ~/.config/cliproxyapi/own-accounts below yours",
     )
     parser.add_argument(
         "--auth-dir",
@@ -706,8 +696,7 @@ def main(argv=None):
             if str(window[0]).lower() not in hidden
         ]
     if args.json:
-        to_json = public_json if url else account_json
-        print(json.dumps([to_json(status) for status in statuses], indent=2))
+        print(json.dumps([account_json(status) for status in statuses], indent=2))
     elif statuses:
         print("\n\n".join(account_text(status) for status in statuses))
     else:
