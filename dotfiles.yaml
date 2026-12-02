@@ -62,6 +62,8 @@ claude/rules/pstack-models.md:
 grok/config.toml.template:
   name: .grok/config.toml
   type: copy
+pi/agent/models.json:
+  .pi/agent/models.json
 gitconfig:
   .gitconfig
 gitmessage.txt:
