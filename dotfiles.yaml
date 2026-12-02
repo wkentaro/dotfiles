@@ -24,8 +24,6 @@ config/systemd/user/cliproxy-quota-prioritize.service:
 config/systemd/user/cliproxy-quota-prioritize.timer:
   name: .config/systemd/user/cliproxy-quota-prioritize.timer
   uname: Linux
-config/acron/config.toml:
-  .config/acron/config.toml
 config/paneru/init.lua:
   .config/paneru/init.lua
 config/paneru/float-workspace.lua:
