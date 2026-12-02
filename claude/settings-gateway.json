@@ -18,6 +18,10 @@
       {
         "model": "gpt-6-luna",
         "label": "Luna"
+      },
+      {
+        "model": "grok-4.7",
+        "label": "Grok"
       }
     ]
   }
