@@ -134,8 +134,8 @@ tailscale serve --service=svc:files --https=443 http://127.0.0.1:5055
 ```
 
 dufs reads `index.html` only at startup, so restart the unit after
-changing it. Bump the `?v=` on its asset links when `index.css` or
-`index.js` changes, since browsers cache them under one URL.
+changing it. Bump the `?v=` on an asset's link whenever that asset
+changes, since dufs tells browsers to cache assets for a year.
 
 ## CLIProxyAPI quota
 
