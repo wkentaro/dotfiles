@@ -2,7 +2,7 @@
   "$schema": "https://pi.dev/schemas/models.schema.json",
   "providers": {
     "cliproxy-claude": {
-      "baseUrl": "https://lora.tail962e6b.ts.net:8317",
+      "baseUrl": "https://ai-gateway.whydah-hen.ts.net",
       "api": "anthropic-messages",
       "apiKey": "!cat ~/.config/cliproxyapi/api-key",
       "models": [
@@ -12,7 +12,7 @@
       ]
     },
     "cliproxy": {
-      "baseUrl": "https://lora.tail962e6b.ts.net:8317/v1",
+      "baseUrl": "https://ai-gateway.whydah-hen.ts.net/v1",
       "api": "openai-completions",
       "apiKey": "!cat ~/.config/cliproxyapi/api-key",
       "models": [

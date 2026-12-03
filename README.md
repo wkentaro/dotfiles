@@ -103,7 +103,24 @@ there reads `/quota` under the gateway URL:
 ```bash
 loginctl enable-linger
 systemctl --user enable --now cliproxy-quota
-tailscale serve --bg --https=8317 --set-path /quota http://127.0.0.1:8318
+```
+
+The gateway is the Tailscale Service `svc:ai-gateway`, so clients use
+`https://ai-gateway.whydah-hen.ts.net` wherever it runs. The tailnet
+policy lets `tag:server` devices host it through `autoApprovers`. On the
+proxy host, tagged `tag:server`, publish CLIProxyAPI and `/quota` under
+it:
+
+```bash
+tailscale serve --service=svc:ai-gateway --https=443 http://127.0.0.1:8317
+tailscale serve --service=svc:ai-gateway --https=443 --set-path /quota http://127.0.0.1:8318
+```
+
+MagicDNS gives a Service's host no record for that Service, so on the
+proxy host map the name to the Service's address from the admin console:
+
+```bash
+echo '100.77.155.224 ai-gateway.whydah-hen.ts.net' | sudo tee -a /etc/hosts
 ```
 
 Weekly quota left unused at reset is lost, so `cliproxy-quota prioritize`
