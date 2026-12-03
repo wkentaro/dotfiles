@@ -24,6 +24,12 @@ config/systemd/user/cliproxy-quota-prioritize.service:
 config/systemd/user/cliproxy-quota-prioritize.timer:
   name: .config/systemd/user/cliproxy-quota-prioritize.timer
   uname: Linux
+config/systemd/user/dufs-files.service:
+  name: .config/systemd/user/dufs-files.service
+  uname: Linux
+config/dufs/assets:
+  name: .config/dufs/assets
+  uname: Linux
 config/paneru/init.lua:
   .config/paneru/init.lua
 config/paneru/float-workspace.lua:
