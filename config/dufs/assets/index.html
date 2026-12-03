@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Files</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="__ASSETS_PREFIX__index.css?v=3">
+</head>
+<body>
+  <header class="bar">
+    <a class="back" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg><span></span></a>
+    <span class="bar-title"></span>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="list" aria-label="List"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+      <button type="button" data-view="grid" aria-label="Grid"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5.5" height="5.5" rx="1.5"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.5"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.5"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.5"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <h1></h1>
+    <form class="search" role="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+      <input type="search" name="q" placeholder="Search" autocomplete="off" enterkeyhint="search">
+    </form>
+    <div class="meta">
+      <span class="count"></span>
+      <div class="sort" role="group" aria-label="Sort">
+        <button type="button" data-sort="name">Name</button>
+        <button type="button" data-sort="date">Date</button>
+      </div>
+    </div>
+    <ul class="items"></ul>
+    <p class="empty" hidden></p>
+  </main>
+  <div class="look" hidden>
+    <div class="look-bar">
+      <button type="button" class="look-close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+      <span class="look-title"></span>
+      <a class="look-open" aria-label="Open" target="_blank"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h6v6M17 3l-8 8M14 12v4.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5H8"/></svg></a>
+    </div>
+    <div class="look-stage"></div>
+  </div>
+  <template id="index-data">__INDEX_DATA__</template>
+  <script src="__ASSETS_PREFIX__index.js?v=3"></script>
+</body>
+</html>

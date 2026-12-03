@@ -1,0 +1,10 @@
+[Unit]
+Description=dufs serving ~/Dropbox for the tailnet
+
+[Service]
+ExecStart=%h/.local/bin/dufs %h/Dropbox --bind 127.0.0.1 --port 5055 --hidden .* --allow-search --assets %h/.config/dufs/assets
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

@@ -57,6 +57,7 @@ services.
 ```
 lora (tag:server)
 ├── svc:ai-gateway  https://ai-gateway.whydah-hen.ts.net  CLIProxyAPI
+├── svc:files       https://files.whydah-hen.ts.net       dufs on ~/Dropbox
 └── go              http://go/                            golink
 ```
 
@@ -111,6 +112,30 @@ docker run -d --name golink --restart unless-stopped \
 The node state lives in the `golink-data` volume, so the key is needed
 only on the first run. Back up the links with
 `curl -sSL http://go/.export > golink.jsonl`.
+
+## Files
+
+`svc:files` serves `lora`'s `~/Dropbox` read-only, so a page an agent
+writes on any machine opens on a phone at
+`https://files.whydah-hen.ts.net/<path under ~/Dropbox>` once Dropbox
+syncs it. [dufs](https://github.com/sigoden/dufs) serves it with search
+on. Its listings leave out dotfiles, but their URLs still answer.
+`config/dufs/assets` replaces dufs's own page with a list or grid of
+thumbnails that opens images, video, audio, and text full screen.
+
+`scripts/install_dufs.sh` installs the release binary, which is built
+from dufs's lock file. A `cargo install dufs` without `--locked` builds
+against `http` 1.6.0 and answers every non-ASCII file name with a 500.
+
+```bash
+loginctl enable-linger
+systemctl --user enable --now dufs-files
+tailscale serve --service=svc:files --https=443 http://127.0.0.1:5055
+```
+
+dufs reads `index.html` only at startup, so restart the unit after
+changing it. Bump the `?v=` on its asset links when `index.css` or
+`index.js` changes, since browsers cache them under one URL.
 
 ## CLIProxyAPI quota
 
