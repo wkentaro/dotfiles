@@ -48,6 +48,70 @@ New-Item -ItemType Directory -Force "$HOME\.claude\hooks", "$HOME\.claude\rules"
 }
 ```
 
+## Tailnet
+
+The tailnet is `whydah-hen.ts.net`. `lora` is its only server, tagged
+`tag:server`, and also serves as a desktop. The other machines run no
+services.
+
+```
+lora (tag:server)
+├── svc:ai-gateway  https://ai-gateway.whydah-hen.ts.net  CLIProxyAPI
+└── go              http://go/                            golink
+```
+
+Each service runs on `lora` as a Tailscale Service named by its role,
+such as `svc:ai-gateway`, on port 443. Its URL names no machine and no
+port, so clients keep it when the service moves. People open services
+through `go/` links, such as `go/ai`. Configs use the full
+`https://<service>.whydah-hen.ts.net` name.
+
+To add a service, add it to the tailnet policy's `autoApprovers` and
+`grants`, define it on the admin console's Services page with endpoint
+`tcp:443`, then publish it from `lora`:
+
+```json
+"autoApprovers": {"services": {"svc:<role>": ["tag:server"]}},
+"grants": [{"src": ["wkentaro@github"], "dst": ["svc:<role>"], "ip": ["443"]}],
+```
+
+```bash
+tailscale serve --service=svc:<role> --https=443 http://127.0.0.1:<port>
+```
+
+`lora` gets no MagicDNS record for a Service it hosts, so it needs an
+`/etc/hosts` line with the Service's address from the admin console, as
+for `ai-gateway` in [CLIProxyAPI quota](#cliproxyapi-quota).
+
+On the tailnet, everything on `lora` connects as `tag:server`, not as
+your user, including its browser and `ssh`. It reaches only what a
+`tag:server` rule allows. These rules let it open other servers' web
+ports, such as `go/`, and SSH into your devices:
+
+```json
+{"action": "accept", "src": ["tag:server"], "dst": ["tag:server:80,443"]},
+{"action": "accept", "src": ["tag:server"], "dst": ["wkentaro@github:22"]},
+```
+
+Tailscale SSH from a tagged device into a user's device is refused
+whatever the policy says, so SSH from `lora` uses OpenSSH.
+
+[golink](https://github.com/tailscale/golink) serves the `go/` links. It
+is its own tailnet node, `go`, in a container on `lora`. Start it once
+with an auth key from the admin console's Keys page, tagged `tag:server`,
+neither reusable nor ephemeral:
+
+```bash
+read -s TS_AUTHKEY
+docker run -d --name golink --restart unless-stopped \
+  -v golink-data:/home/nonroot -e TS_AUTHKEY="$TS_AUTHKEY" \
+  ghcr.io/tailscale/golink:main
+```
+
+The node state lives in the `golink-data` volume, so the key is needed
+only on the first run. Back up the links with
+`curl -sSL http://go/.export > golink.jsonl`.
+
 ## CLIProxyAPI quota
 
 `cliproxy-quota` shows remaining Claude and Codex quota for every account in
