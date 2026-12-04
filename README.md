@@ -58,6 +58,7 @@ services.
 lora (tag:server)
 ├── svc:ai-gateway  https://ai-gateway.whydah-hen.ts.net  CLIProxyAPI
 ├── svc:files       https://files.whydah-hen.ts.net       dufs on ~/Dropbox
+├── svc:executor    https://executor.whydah-hen.ts.net    Executor
 └── go              http://go/                            golink
 ```
 
@@ -136,6 +137,41 @@ tailscale serve --service=svc:files --https=443 http://127.0.0.1:5055
 dufs reads `index.html` only at startup, so restart the unit after
 changing it. Bump the `?v=` on an asset's link whenever that asset
 changes, since dufs tells browsers to cache assets for a year.
+
+## Executor
+
+`svc:executor` runs the self-hosted
+[Executor](https://executor.sh/docs/run/self-host) image, which holds
+the Gmail and Telegram bot accounts and gives every agent on the tailnet
+one MCP endpoint at `https://executor.whydah-hen.ts.net/mcp`. Its
+database lives in the Docker volume `executor-data`.
+
+The Gmail account signs in through a Google OAuth web client with the
+Gmail API enabled and the redirect URI
+`https://executor.whydah-hen.ts.net/api/oauth/callback`. Its ID and
+secret go in `~/.config/executor/env`, readable only by you:
+
+```bash
+EXECUTOR_OAUTH_GOOGLE_CLIENT_ID=...
+EXECUTOR_OAUTH_GOOGLE_CLIENT_SECRET=...
+```
+
+```bash
+loginctl enable-linger
+systemctl --user enable --now executor
+tailscale serve --service=svc:executor --https=443 http://127.0.0.1:4400
+```
+
+Finish **Set up Executor** at `https://executor.whydah-hen.ts.net` before
+granting the Service to anyone else, since the first visitor becomes its
+owner. Then connect an agent:
+
+```bash
+claude mcp add --transport http executor https://executor.whydah-hen.ts.net/mcp
+```
+
+To upgrade, back up the volume, then bump the image tag in
+`config/systemd/user/executor.service` and restart the unit.
 
 ## CLIProxyAPI quota
 

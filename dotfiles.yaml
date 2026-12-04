@@ -30,6 +30,9 @@ config/systemd/user/dufs-files.service:
 config/dufs/assets:
   name: .config/dufs/assets
   uname: Linux
+config/systemd/user/executor.service:
+  name: .config/systemd/user/executor.service
+  uname: Linux
 config/paneru/init.lua:
   .config/paneru/init.lua
 config/paneru/float-workspace.lua:
