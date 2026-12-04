@@ -6,7 +6,7 @@ EnvironmentFile=-%h/.config/executor/env
 ExecStartPre=-/usr/bin/docker rm -f executor
 ExecStart=/usr/bin/docker run --rm --name executor --init \
   -p 127.0.0.1:4400:4400 -v executor-data:/app/data \
-  -e BETTER_AUTH_URL=https://executor.whydah-hen.ts.net \
+  -e BETTER_AUTH_URL=https://executor.whydah-hen.ts.net -e DO_NOT_TRACK=1 \
   -e EXECUTOR_OAUTH_GOOGLE_CLIENT_ID -e EXECUTOR_OAUTH_GOOGLE_CLIENT_SECRET \
   ghcr.io/usefulsoftwareco/executor-selfhost:2.0.0-beta.79
 ExecStop=/usr/bin/docker stop executor
