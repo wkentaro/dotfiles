@@ -170,8 +170,17 @@ owner. Then connect an agent:
 claude mcp add --transport http executor https://executor.whydah-hen.ts.net/mcp
 ```
 
+`scripts/install_executor.sh` installs the `executor` CLI at the image's
+version. Sign it in for tool calls and for app source and deploys:
+
+```bash
+executor login --host https://executor.whydah-hen.ts.net
+executor apps login --host https://executor.whydah-hen.ts.net
+```
+
 To upgrade, back up the volume, then bump the image tag in
-`config/systemd/user/executor.service` and restart the unit.
+`config/systemd/user/executor.service`, restart the unit, and rerun
+`scripts/install_executor.sh`.
 
 ## CLIProxyAPI quota
 
