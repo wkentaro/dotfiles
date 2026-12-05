@@ -42,10 +42,12 @@ class QuotaTests(unittest.TestCase):
         self.auth_dir.mkdir()
         self.cache_dir = Path(self.directory.name) / "cache"
         self.own_accounts = Path(self.directory.name) / "own-accounts"
+        self.paced_accounts = Path(self.directory.name) / "paced-accounts"
         for name, value in (
             ("CACHE_DIR", self.cache_dir),
             ("AUTH_DIR", self.auth_dir),
             ("OWN_ACCOUNTS", self.own_accounts),
+            ("PACED_ACCOUNTS", self.paced_accounts),
         ):
             value_patch = patch.object(quota, name, value)
             value_patch.start()
@@ -1220,6 +1222,42 @@ class QuotaTests(unittest.TestCase):
             ),
         )
 
+    def prioritized(self, hours, used):
+        names = [self.account(email=email).name for email in hours]
+        requests = self.start_management([{"name": name, "priority": 0} for name in names])
+        with self.weekly_usage(hours, used):
+            status, _, _ = self.run_cli("prioritize")
+        self.assertEqual(status, 0)
+        priorities = {body["name"]: body["priority"] for _, body in requests}
+        return [email for _, email in sorted(zip(map(priorities.get, names), hours), reverse=True)]
+
+    def test_prioritize_uses_a_paced_account_only_while_on_pace(self):
+        self.own_accounts.write_text("on@x.test\nahead@x.test\n")
+        self.paced_accounts.write_text(" ON@X.TEST\nahead@x.test\n", encoding="utf-8-sig")
+        hours = {"on@x.test": 84, "ahead@x.test": 2, "mate@x.test": 100}
+        used = {"on@x.test": 50, "ahead@x.test": 99}
+        self.assertEqual(
+            self.prioritized(hours, used), ["on@x.test", "mate@x.test", "ahead@x.test"]
+        )
+
+    def test_prioritize_ranks_paced_accounts_between_own_accounts_and_teammates(self):
+        self.own_accounts.write_text("own@x.test\npaced@x.test\n")
+        self.paced_accounts.write_text("paced@x.test\nahead@x.test\n")
+        hours = {"mate@x.test": 1, "ahead@x.test": 150, "paced@x.test": 3, "own@x.test": 160}
+        used = {"ahead@x.test": 30, "paced@x.test": 5, "own@x.test": 90}
+        self.assertEqual(
+            self.prioritized(hours, used),
+            ["own@x.test", "paced@x.test", "mate@x.test", "ahead@x.test"],
+        )
+
+    def test_prioritize_without_paced_accounts_keeps_reset_order(self):
+        self.own_accounts.write_text("own@x.test\nlate@x.test\n")
+        hours = {"mate@x.test": 1, "late@x.test": 100, "own@x.test": 2}
+        used = {"late@x.test": 90, "own@x.test": 90}
+        self.assertEqual(
+            self.prioritized(hours, used), ["own@x.test", "late@x.test", "mate@x.test"]
+        )
+
     def test_prioritize_leaves_unchanged_priorities_alone(self):
         name = self.account(email="only@x.test").name
         requests = self.start_management([{"name": name, "priority": 1}])
@@ -1230,7 +1268,12 @@ class QuotaTests(unittest.TestCase):
     def test_weekly_resets_within_a_minute_rank_by_file_name(self):
         now = 1794960000
         statuses = [
-            {"provider": "claude", "file": file, "windows": [("weekly", 0, now + offset)]}
+            {
+                "provider": "claude",
+                "email": file,
+                "file": file,
+                "windows": [("weekly", 0, now + offset)],
+            }
             for file, offset in (("b.json", 3600), ("a.json", 3610), ("c.json", -60))
         ]
         self.assertEqual(
