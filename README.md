@@ -277,10 +277,23 @@ systemctl --user enable --now cliproxy-quota-prioritize.timer
 To keep teammates' quota for them, list your own accounts in
 `~/.config/cliproxyapi/own-accounts`, one per line, as `cliproxy-quota`
 shows them; case and surrounding spaces are ignored. Every one of your Claude accounts with weekly quota
-left then ranks above every other account, still in reset order within
+left, except the paced ones below, then ranks above every other account, still in reset order within
 each group. Without the file, every account counts as yours. Teammates'
 accounts are still used once all of yours hit a limit, so their quota
 can run out.
+
+To save a personal account for use outside the proxy, list it in
+`~/.config/cliproxyapi/paced-accounts`, in the same format. A paced
+account is on pace while its weekly quota used is no more than the share
+of the week elapsed, and falls below teammates once it gets ahead. The
+order then becomes:
+
+1. your accounts that are not paced
+2. paced accounts on pace
+3. teammates' accounts
+4. paced accounts ahead of pace
+
+Each group stays in reset order. Without the file, no account is paced.
 
 
 ## macOS
