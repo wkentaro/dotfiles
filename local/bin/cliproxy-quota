@@ -567,8 +567,8 @@ def account_emails(path):
 def drain_tier(email, weekly, now, own, paced):
     if email in paced:
         used, reset = weekly
-        elapsed = 100 * (1 - (reset - now) / NAMED_WINDOWS["weekly"])
-        return 1 if used <= elapsed else 3
+        week = NAMED_WINDOWS["weekly"]
+        return 1 if used * week <= 100 * (week - (reset - now)) else 3
     return 2 if own is not None and email not in own else 0
 
 
@@ -637,7 +637,7 @@ def main(argv=None):
         "command",
         nargs="?",
         choices=["serve", "prioritize"],
-        help=f"serve: serve the --json accounts in priority order on 127.0.0.1:{SERVE_PORT}; prioritize: give CLIProxyAPI's highest priority to the Claude account with weekly quota left that resets first, ranking yours in ~/.config/cliproxyapi/own-accounts first, then accounts in ~/.config/cliproxyapi/paced-accounts while their weekly quota used is no more than the week elapsed, then teammates, then paced accounts ahead of that pace",
+        help=f"serve: serve the --json accounts in priority order on 127.0.0.1:{SERVE_PORT}; prioritize: give CLIProxyAPI's highest priority to the Claude account with weekly quota left that resets first, ranking yours in ~/.config/cliproxyapi/own-accounts that are not paced first, then accounts in ~/.config/cliproxyapi/paced-accounts while their weekly quota used is no more than the week elapsed, then teammates, then paced accounts ahead of that pace",
     )
     parser.add_argument(
         "--auth-dir",
