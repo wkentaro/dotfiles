@@ -1204,6 +1204,32 @@ class QuotaTests(unittest.TestCase):
             ),
         )
 
+    def test_prioritize_matches_email_with_surrounding_tabs(self):
+        self.own_accounts.write_text("own@x.test\n")
+        hours = {"\town@x.test\t": 100, "mate@x.test": 2}
+        names = [self.account(email=email).name for email in hours]
+        requests = self.start_management(
+            [{"name": name, "priority": 0} for name in names]
+        )
+
+        with self.weekly_usage(hours):
+            status, _, _ = self.run_cli("prioritize")
+
+        self.assertEqual(status, 0)
+        self.assertEqual(
+            requests,
+            [
+                (
+                    "/v0/management/auth-files/fields",
+                    {"name": names[0], "priority": 2},
+                ),
+                (
+                    "/v0/management/auth-files/fields",
+                    {"name": names[1], "priority": 1},
+                ),
+            ],
+        )
+
     def test_prioritize_ranks_teammates_below_own_accounts(self):
         self.own_accounts.write_text("  ΟΣ@X.TEST \n\n", encoding="utf-8-sig")
         hours = {"οσ@x.test": 100, "mate@x.test": 2}

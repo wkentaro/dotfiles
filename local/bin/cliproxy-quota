@@ -359,7 +359,7 @@ def account_status(path, timeout, providers=ENDPOINTS):
     provider = auth.get("type")
     if not isinstance(provider, str) or provider not in providers:
         return None
-    email = clean_text(auth.get("email") or path.stem)
+    email = auth.get("email") or path.stem
     status.update(
         provider=provider,
         email=email,
@@ -406,7 +406,7 @@ def account_status(path, timeout, providers=ENDPOINTS):
 def account_text(status):
     if status["provider"] is None:
         return f"{status['file']}\n  {status['error']}"
-    title = f"{status['provider']}  {status['email']}"
+    title = f"{status['provider']}  {clean_text(status['email'])}"
     if status["organization"]:
         title += f"  ({status['organization']})"
     if status["priority"]:
@@ -437,8 +437,12 @@ def account_json(status):
         for label, used, reset in status["windows"]
     ]
     fetched_at = iso_time(parse_time(status["fetched_at"]))
-    return {**status, "fetched_at": fetched_at, "windows": windows}
+    result = {**status, "fetched_at": fetched_at, "windows": windows}
 
+    if "email" in result:
+        result["email"] = clean_text(result["email"])
+
+    return result
 
 def account_statuses(auth_dir, timeout, providers=ENDPOINTS):
     paths = sorted(path for path in auth_dir.iterdir() if path.suffix == ".json")
