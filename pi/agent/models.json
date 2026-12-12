@@ -17,7 +17,7 @@
       "apiKey": "!cat ~/.config/cliproxyapi/api-key",
       "models": [
         { "id": "gpt-6.2-sol", "reasoning": true },
-        { "id": "gpt-6.2-astra", "reasoning": true }
+        { "id": "gpt-6.3-astra", "reasoning": true }
       ]
     }
   }
