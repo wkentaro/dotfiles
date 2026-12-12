@@ -415,7 +415,7 @@ alias fable="cc --model fable"
 alias opus="cc --model opus"
 
 alias astra="CLAUDE_CODE_MAX_CONTEXT_TOKENS=272000 cc --model gpt-6.3-astra"
-alias sol="CLAUDE_CODE_MAX_CONTEXT_TOKENS=272000 cc --model gpt-6.2-sol"
+alias sol="CLAUDE_CODE_MAX_CONTEXT_TOKENS=500000 cc --model gpt-6.2-sol"
 alias luna="CLAUDE_CODE_MAX_CONTEXT_TOKENS=272000 cc --model gpt-6-luna"
 
 alias fpp='FPP_EDITOR=~/.local/bin/fpp-copy command fpp -ni'

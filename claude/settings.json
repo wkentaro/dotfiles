@@ -93,7 +93,7 @@
     },
     "gpt-6.2-sol": {
       "effortLevel": "high",
-      "autoCompactWindow": 250000
+      "autoCompactWindow": 300000
     },
     "gpt-6.3-astra": {
       "effortLevel": "high",
