@@ -88,20 +88,20 @@
       "autoCompactWindow": 300000
     },
     "claude-fable-5-2": {
-      "effortLevel": "high",
+      "effortLevel": "medium",
       "autoCompactWindow": 300000
     },
     "gpt-6.2-sol": {
-      "effortLevel": "high",
+      "effortLevel": "medium",
       "autoCompactWindow": 300000
     },
     "gpt-6.3-astra": {
-      "effortLevel": "high",
-      "autoCompactWindow": 250000
+      "effortLevel": "medium",
+      "autoCompactWindow": 300000
     },
     "gpt-6-luna": {
-      "effortLevel": "high",
-      "autoCompactWindow": 250000
+      "effortLevel": "medium",
+      "autoCompactWindow": 300000
     }
   },
   "tui": "fullscreen",
