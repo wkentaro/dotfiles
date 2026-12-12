@@ -66,6 +66,10 @@ claude/hooks/herdr-tab-name.sh:
   .claude/hooks/herdr-tab-name.sh
 claude/rules/pstack-models.md:
   .claude/rules/pstack-models.md
+claude/agents/sol.md:
+  .claude/agents/sol.md
+claude/agents/astra.md:
+  .claude/agents/astra.md
 grok/config.toml.template:
   name: .grok/config.toml
   type: copy
