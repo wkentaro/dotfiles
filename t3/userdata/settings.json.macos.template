@@ -1,0 +1,16 @@
+{
+  "providerInstances": {
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "config": {
+        "launchArgs": "--settings /Users/wkentaro/.claude/settings-gateway.json"
+      }
+    },
+    "codex": {
+      "driver": "codex",
+      "config": {
+        "launchArgs": "-c model_provider=cliproxy -c model_providers.cliproxy.name=CLIProxyAPI -c model_providers.cliproxy.base_url=https://ai-gateway.whydah-hen.ts.net/v1 -c model_providers.cliproxy.wire_api=responses -c model_providers.cliproxy.auth.command=cat -c 'model_providers.cliproxy.auth.args=[\"/Users/wkentaro/.config/cliproxyapi/api-key\"]'"
+      }
+    }
+  }
+}

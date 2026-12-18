@@ -296,6 +296,23 @@ order then becomes:
 Each group stays in reset order. Without the file, no account is paced.
 
 
+## T3 Code through CLIProxyAPI
+
+T3 Code starts plain `claude` and `codex`, so it skips the `cc` alias. The
+provider launch arguments in `t3/userdata/settings.json.*.template` send
+both through the `ai-gateway` CLIProxyAPI: Claude loads
+`~/.claude/settings-gateway.json`, and Codex gets a `cliproxy` model
+provider that reads its key from `~/.config/cliproxyapi/api-key`.
+
+`make install` copies the template only when T3 has no settings yet, since
+T3 writes its own state into that file. On a machine that already has one,
+merge the providers in while T3 is stopped:
+
+```bash
+t=~/.t3/userdata/settings.json
+jq -s '.[0] * .[1]' "$t" t3/userdata/settings.json.linux.template > "$t.new" && mv "$t.new" "$t"
+```
+
 ## macOS
 
 ### iTerm2

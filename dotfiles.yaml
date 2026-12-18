@@ -73,6 +73,14 @@ claude/agents/astra.md:
 grok/config.toml.template:
   name: .grok/config.toml
   type: copy
+t3/userdata/settings.json.linux.template:
+  name: .t3/userdata/settings.json
+  uname: Linux
+  type: copy
+t3/userdata/settings.json.macos.template:
+  name: .t3/userdata/settings.json
+  uname: macOS
+  type: copy
 pi/agent/models.json:
   .pi/agent/models.json
 gitconfig:
