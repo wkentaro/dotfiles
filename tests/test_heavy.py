@@ -1,4 +1,5 @@
 import os
+import pty
 import signal
 import subprocess
 import sys
@@ -125,6 +126,46 @@ class HeavyTest(unittest.TestCase):
         holder.wait(timeout=15)
         with self.assertRaises(ProcessLookupError):
             os.kill(int(self.logged()[0]), 0)
+
+    def in_terminal(self, script):
+        pid, terminal = pty.fork()
+        if pid == 0:
+            os.execve(
+                sys.executable,
+                [sys.executable, str(HEAVY), "sh", "-c", script],
+                {**self.env, "LOG": str(self.log)},
+            )
+        self.addCleanup(os.close, terminal)
+        return pid, terminal
+
+    def status_in_terminal(self, pid, terminal):
+        try:
+            while os.read(terminal, 1024):
+                pass
+        except OSError:
+            pass
+        status = os.waitpid(pid, 0)[1]
+        return os.WEXITSTATUS(status) if os.WIFEXITED(status) else status
+
+    def test_a_command_in_a_terminal_can_prompt_on_it(self):
+        pid, terminal = self.in_terminal("read answer < /dev/tty; echo $answer >> $LOG")
+        os.write(terminal, b"yes\n")
+        self.assertEqual(self.status_in_terminal(pid, terminal), 0)
+        self.assertEqual(self.logged(), ["yes"])
+
+    def test_ctrl_c_in_a_terminal_reaches_the_command_once(self):
+        pid, terminal = self.in_terminal(
+            "trap 'echo int >> $LOG' INT; echo held >> $LOG; "
+            f"until [ -e {self.gate} ]; do sleep 0.02; done; exit 5"
+        )
+        self.addCleanup(self.gate.touch)
+        self.wait_until(lambda: "held" in self.logged())
+        os.write(terminal, b"\x03")
+        self.wait_until(lambda: "int" in self.logged())
+        time.sleep(0.5)
+        self.gate.touch()
+        self.assertEqual(self.status_in_terminal(pid, terminal), 5)
+        self.assertEqual(self.logged(), ["held", "int"])
 
     def test_fewer_than_one_slot_is_refused(self):
         for slots in ("0", "-1", "two"):

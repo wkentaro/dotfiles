@@ -81,16 +81,21 @@ def group_is_alive(group):
 
 
 def run(command, slot):
+    in_terminal = sys.stdin is not None and sys.stdin.isatty()
     child = subprocess.Popen(
         command,
         env={**os.environ, "HEAVY_HELD": "1"},
         pass_fds=[slot.fileno()],
-        start_new_session=True,
+        start_new_session=not in_terminal,
     )
     signalled = False
 
     def forward(received, _):
         nonlocal signalled
+        if in_terminal:
+            if received != signal.SIGINT:
+                child.send_signal(received)
+            return
         signalled = True
         try:
             os.killpg(child.pid, received)
