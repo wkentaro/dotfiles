@@ -182,6 +182,20 @@ To upgrade, back up the volume, then bump the image tag in
 `config/systemd/user/executor.service`, restart the unit, and rerun
 `scripts/install_executor.sh`.
 
+## Heavy command queue
+
+`heavy <command>` waits until one of two machine-wide slots is free, then
+runs the command and exits with its status. Commands start in the order they
+came, across terminals, repositories and agents.
+
+```bash
+heavy just test
+HEAVY_SLOTS=3 heavy just e2e
+```
+
+A `heavy` inside a running one shares its slot. The kernel releases a slot
+when its command exits, so a killed run never blocks the queue.
+
 ## CLIProxyAPI quota
 
 `cliproxy-quota` shows remaining Claude and Codex quota for every account in

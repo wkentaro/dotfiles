@@ -10,7 +10,7 @@ jobs:
     steps:
     - uses: actions/checkout@v1
 
-    - name: Test CLIProxyAPI quota command
+    - name: Test commands in local/bin
       run: |
         export PATH="$HOME/.local/bin:$PATH"
         make uv
