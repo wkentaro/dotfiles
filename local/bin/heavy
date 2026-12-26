@@ -72,13 +72,36 @@ def wait_for_slot(home, slots):
         held.close()
 
 
+def group_is_alive(group):
+    try:
+        os.killpg(group, 0)
+    except (ProcessLookupError, PermissionError):
+        return False
+    return True
+
+
 def run(command, slot):
     child = subprocess.Popen(
-        command, env={**os.environ, "HEAVY_HELD": "1"}, pass_fds=[slot.fileno()]
+        command,
+        env={**os.environ, "HEAVY_HELD": "1"},
+        pass_fds=[slot.fileno()],
+        start_new_session=True,
     )
+    signalled = False
+
+    def forward(received, _):
+        nonlocal signalled
+        signalled = True
+        try:
+            os.killpg(child.pid, received)
+        except (ProcessLookupError, PermissionError):
+            pass
+
     for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-        signal.signal(number, lambda received, _: child.send_signal(received))
+        signal.signal(number, forward)
     status = child.wait()
+    while signalled and group_is_alive(child.pid):
+        time.sleep(POLL_SECONDS)
     return 128 - status if status < 0 else status
 
 
@@ -89,9 +112,13 @@ def main():
         return 0 if command else 2
     if os.environ.get("HEAVY_HELD"):
         os.execvp(command[0], command)
+    slots = os.environ.get("HEAVY_SLOTS", "2")
+    if not slots.isdecimal() or int(slots) < 1:
+        print(f"heavy: HEAVY_SLOTS is {slots!r}, not 1 or more", file=sys.stderr)
+        return 2
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     home = Path(os.environ.get("HEAVY_HOME", "~/.cache/heavy")).expanduser()
-    slot = wait_for_slot(home, int(os.environ.get("HEAVY_SLOTS", "2")))
+    slot = wait_for_slot(home, int(slots))
     return run(command, slot)
 
 

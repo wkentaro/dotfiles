@@ -114,6 +114,24 @@ class HeavyTest(unittest.TestCase):
         holder.send_signal(signal.SIGTERM)
         self.assertEqual(holder.wait(timeout=15), 143)
 
+    def test_sigterm_reaches_what_the_command_started(self):
+        nested = (
+            "import subprocess; "
+            "subprocess.run(['sh', '-c', 'echo $$ >> $LOG; exec sleep 60'])"
+        )
+        holder = self.start(f'{sys.executable} -c "{nested}"'.replace("$", "\\$"))
+        self.wait_until(lambda: len(self.logged()) == 1)
+        holder.send_signal(signal.SIGTERM)
+        holder.wait(timeout=15)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(int(self.logged()[0]), 0)
+
+    def test_fewer_than_one_slot_is_refused(self):
+        for slots in ("0", "-1", "two"):
+            child = self.start("echo ran", HEAVY_SLOTS=slots)
+            self.assertEqual(child.communicate(timeout=15)[0], "")
+            self.assertEqual(child.returncode, 2)
+
     def test_a_missing_command_exits_127(self):
         child = subprocess.run(
             [sys.executable, str(HEAVY), "no-such-command"],
